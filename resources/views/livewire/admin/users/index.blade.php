@@ -16,11 +16,11 @@
                 <input wire:model.live="search" type="search" placeholder="Search by name or email…"
                     class="w-full pl-9 pr-4 py-2 rounded-md border border-border text-sm text-navy placeholder-gray-400 bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
             </div>
-            <select class="rounded-md border border-border px-3 py-2 text-sm text-navy bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+            <select wire:model.live="role_id" class="rounded-md border border-border px-3 py-2 text-sm text-navy bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
                 <option value="">All Roles</option>
-                <option value="admin">Administrator</option>
-                <option value="lecturer">Lecturer</option>
-                <option value="student">Student</option>
+                @foreach($roles as $role)
+                    <option value="{{ $role->id }}">{{ $role->name }}</option>
+                @endforeach
             </select>
         </div>
         <button class="flex items-center gap-1.5 px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
@@ -28,6 +28,18 @@
             Add New User
         </button>
     </div>
+
+    @if (session()->has('message'))
+        <div class="mb-4 bg-green-50 border-l-4 border-green-500 p-4 rounded-r-xl">
+            <p class="text-sm text-green-700">{{ session('message') }}</p>
+        </div>
+    @endif
+
+    @if (session()->has('error'))
+        <div class="mb-4 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-xl">
+            <p class="text-sm text-red-700">{{ session('error') }}</p>
+        </div>
+    @endif
 
     <div class="bg-white border border-border rounded-[10px] shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
@@ -38,66 +50,58 @@
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Email</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Role</th>
                         <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Last Login</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Joined</th>
                         <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-border">
                     @php
-                        $users = [
-                            ['name'=>'Admin User',    'email'=>'admin@atc.edu',         'role'=>'admin',    'status'=>'active', 'last'=>'2 hours ago'],
-                            ['name'=>'Dr. John Doe',  'email'=>'john.doe@atc.edu',       'role'=>'lecturer', 'status'=>'active', 'last'=>'1 day ago'],
-                            ['name'=>'Prof. Mary K.', 'email'=>'mary.kimani@atc.edu',    'role'=>'lecturer', 'status'=>'active', 'last'=>'3 hours ago'],
-                            ['name'=>'Jane Doe',      'email'=>'jane.doe@students.atc',  'role'=>'student',  'status'=>'active', 'last'=>'Today'],
-                            ['name'=>'Old User',      'email'=>'old.user@atc.edu',        'role'=>'lecturer', 'status'=>'inactive','last'=>'30 days ago'],
-                        ];
                         $roleBadge = [
-                            'admin'    => 'bg-purple-50 text-purple-700',
-                            'lecturer' => 'bg-blue-50 text-primary',
-                            'student'  => 'bg-emerald-50 text-emerald-700',
+                            'Admin'    => 'bg-purple-50 text-purple-700',
+                            'Lecturer' => 'bg-blue-50 text-primary',
+                            'Student'  => 'bg-emerald-50 text-emerald-700',
                         ];
-                        $roleLabel = ['admin'=>'Administrator','lecturer'=>'Lecturer','student'=>'Student'];
                     @endphp
-                    @foreach($users as $u)
+                    @forelse ($users as $u)
                     <tr class="hover:bg-gray-50 transition-colors">
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                                    <span class="text-primary text-xs font-semibold">{{ strtoupper(substr($u['name'], 0, 2)) }}</span>
+                                    <span class="text-primary text-xs font-semibold">{{ strtoupper(substr($u->name ?? $u->first_name ?? 'U', 0, 2)) }}</span>
                                 </div>
-                                <p class="font-medium text-navy leading-tight">{{ $u['name'] }}</p>
+                                <p class="font-medium text-navy leading-tight">{{ $u->full_name ?? $u->name }}</p>
                             </div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-gray-500 text-sm">{{ $u['email'] }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-500 text-sm">{{ $u->email }}</td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $roleBadge[$u['role']] ?? 'bg-gray-100 text-gray-500' }}">
-                                {{ $roleLabel[$u['role']] ?? $u['role'] }}
+                            @php $roleName = $u->role?->name ?? 'Unknown'; @endphp
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $roleBadge[$roleName] ?? 'bg-gray-100 text-gray-500' }}">
+                                {{ $roleName }}
                             </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $u['status'] === 'active' ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-400' }} capitalize">
-                                {{ ucfirst($u['status']) }}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $u->status === 'suspended' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700' }} capitalize">
+                                {{ $u->status }}
                             </span>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-gray-400 text-xs">{{ $u['last'] }}</td>
-                        <td class="px-6 py-4 whitespace-nowrap text-right">
-                            <a href="#" class="text-primary hover:text-primary-dark text-sm font-medium mr-3">Edit</a>
-                            <button class="text-red-500 hover:text-red-700 text-sm font-medium">
-                                {{ $u['status'] === 'active' ? 'Deactivate' : 'Activate' }}
+                        <td class="px-6 py-4 whitespace-nowrap text-gray-400 text-xs">{{ $u->created_at->diffForHumans() }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
+                            <button wire:click="resetPassword({{ $u->id }})" wire:confirm="Reset password for {{ $u->name }}? A temporary password will be set." class="text-amber-600 hover:text-amber-800">Reset Pwd</button>
+                            <button wire:click="toggleStatus({{ $u->id }})" class="{{ $u->status === 'suspended' ? 'text-green-600 hover:text-green-800' : 'text-red-500 hover:text-red-700' }}">
+                                {{ $u->status === 'suspended' ? 'Activate' : 'Suspend' }}
                             </button>
                         </td>
                     </tr>
-                    @endforeach
+                    @empty
+                    <tr>
+                        <td colspan="6" class="px-6 py-10 text-center text-gray-500 text-sm">
+                            No users found matching your criteria.
+                        </td>
+                    </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="px-6 py-4 border-t border-border flex items-center justify-between bg-gray-50">
-            <p class="text-xs text-gray-500">Showing <span class="font-medium text-navy">1–5</span> of <span class="font-medium text-navy">5,157</span> users</p>
-            <div class="flex items-center gap-1">
-                <button class="px-3 py-1.5 rounded-md border border-border text-xs text-gray-500 bg-white disabled:opacity-40" disabled>← Prev</button>
-                <button class="px-3 py-1.5 rounded-md bg-primary text-white text-xs font-medium">1</button>
-                <button class="px-3 py-1.5 rounded-md border border-border text-xs text-gray-500 bg-white hover:bg-gray-100">2</button>
-                <button class="px-3 py-1.5 rounded-md border border-border text-xs text-gray-500 bg-white hover:bg-gray-100">Next →</button>
             </div>
         </div>
     </div>

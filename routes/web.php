@@ -40,17 +40,20 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/users', Index::class)->name('users.index');
     Route::get('/lecturers', App\Livewire\Admin\Lecturers\Index::class)->name('lecturers.index');
     Route::get('/lecturers/create', Form::class)->name('lecturers.create');
+    Route::get('/lecturers/{id}/edit', Form::class)->name('lecturers.edit');
     Route::get('/students', App\Livewire\Admin\Students\Index::class)->name('students.index');
     Route::get('/students/create', Create::class)->name('students.create');
     Route::get('/students/{id}/edit', Edit::class)->name('students.edit');
     Route::get('/students/{id}', Show::class)->name('students.show');
     Route::get('/courses', App\Livewire\Admin\Courses\Index::class)->name('courses.index');
     Route::get('/courses/create', App\Livewire\Admin\Courses\Form::class)->name('courses.create');
-    Route::get('/enrollment', Dashboard::class)->name('enrollment.index');
-    Route::get('/attendance', Dashboard::class)->name('attendance.index');
-    Route::get('/grades', Dashboard::class)->name('grades.index');
+    Route::get('/courses/{id}/edit', App\Livewire\Admin\Courses\Form::class)->name('courses.edit');
+    Route::get('/enrollment', App\Livewire\Admin\Enrollment\Index::class)->name('enrollment.index');
+    Route::get('/attendance', App\Livewire\Admin\Reports\Index::class)->name('attendance.index');
+    Route::get('/grades', App\Livewire\Admin\Reports\Index::class)->name('grades.index');
     Route::get('/reports', App\Livewire\Admin\Reports\Index::class)->name('reports.index');
     Route::get('/settings', Dashboard::class)->name('settings.index');
+    Route::get('/reports/download', [\App\Http\Controllers\Admin\ReportController::class, 'download'])->name('reports.download');
 });
 
 // Lecturer Routes

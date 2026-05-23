@@ -56,36 +56,7 @@
     </div>
 
     {{-- ── Main Row ── --}}
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-        {{-- Today's Schedule --}}
-        <div class="bg-white border border-border rounded-[10px] shadow-sm overflow-hidden">
-            <div class="flex items-center justify-between px-6 py-4 border-b border-border">
-                <h3 class="font-semibold text-navy font-heading">Today's Schedule</h3>
-                <span class="text-xs text-gray-400">{{ now()->format('l, d M Y') }}</span>
-            </div>
-            <div class="p-6 space-y-4">
-                @forelse($todaySchedule as $cls)
-                <div class="flex gap-4 {{ !$cls['active'] ? 'opacity-50' : '' }}">
-                    <div class="w-px bg-{{ $cls['active'] ? 'primary' : 'gray-300' }} rounded-full mx-2 self-stretch" style="width:4px; min-height: 56px; background: {{ $cls['active'] ? '#1d4ed8' : '#d1d5db' }}"></div>
-                    <div class="flex-1">
-                        <div class="flex items-center justify-between mb-1">
-                            <p class="text-xs font-medium text-gray-400">{{ $cls['time'] }}</p>
-                            <span class="text-xs px-2 py-0.5 rounded-full {{ $cls['type'] === 'Lecture' ? 'bg-blue-50 text-primary' : 'bg-emerald-50 text-emerald-700' }}">{{ $cls['type'] }}</span>
-                        </div>
-                        <p class="font-medium text-navy text-sm leading-tight">{{ $cls['course'] }}</p>
-                        <p class="text-xs text-gray-500 mt-0.5">
-                            <span class="font-mono">{{ $cls['code'] }}</span> · {{ $cls['room'] }}
-                        </p>
-                    </div>
-                </div>
-                @empty
-                <div class="text-center py-10 text-gray-400 text-sm italic">
-                    No classes scheduled for today.
-                </div>
-                @endforelse
-            </div>
-        </div>
+    <div class="grid grid-cols-1 gap-6">
 
         {{-- Quick Actions --}}
         <div class="bg-white border border-border rounded-[10px] shadow-sm overflow-hidden">
@@ -93,7 +64,7 @@
                 <h3 class="font-semibold text-navy font-heading">Quick Actions</h3>
                 <p class="text-xs text-gray-500 mt-0.5">Common tasks at your fingertips</p>
             </div>
-            <div class="p-6 grid grid-cols-2 gap-4">
+            <div class="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
                 @php
                     $actions = [
                         ['label'=>'Mark Attendance','route'=>'lecturer.attendance.mark','icon'=>'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4','color'=>'text-primary bg-blue-50 border-blue-100'],

@@ -73,8 +73,8 @@
                 <tbody class="divide-y divide-border">
                     @foreach($students as $student)
                     @php 
-                        $ca = $scores[$student->id]['ca'] ?? 0;
-                        $exam = $scores[$student->id]['exam'] ?? 0;
+                        $ca = (float) ($scores[$student->id]['ca'] ?? 0);
+                        $exam = (float) ($scores[$student->id]['exam'] ?? 0);
                         $total = $ca + $exam;
                         $grade = \App\Models\Assessment::calculateGrade($total);
                         $gradeColor = match($grade) {

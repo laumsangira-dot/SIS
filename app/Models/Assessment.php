@@ -17,6 +17,23 @@ class Assessment extends Model
         return 'F';
     }
 
+    public static function getGradePointsForGrade($grade): float
+    {
+        return match ($grade) {
+            'A' => 4.0,
+            'B' => 3.0,
+            'C' => 2.0,
+            'D' => 1.0,
+            default => 0.0,
+        };
+    }
+
+    public function getGradePoints(): float
+    {
+        $grade = $this->grade ?? self::calculateGrade($this->total_score);
+        return self::getGradePointsForGrade($grade);
+    }
+
     public static function getClassification($grade): string
     {
         return match ($grade) {

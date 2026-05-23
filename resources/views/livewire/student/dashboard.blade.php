@@ -82,83 +82,10 @@
     </div>
 
     {{-- ── Main Row ── --}}
-    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 gap-8">
 
-        {{-- My Schedule --}}
-        <div class="xl:col-span-2 space-y-6">
-            <div class="flex items-center justify-between">
-                <h3 class="text-xl font-bold text-navy font-heading">My Schedule</h3>
-                <div class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-gray-100 shadow-sm">
-                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                    <span class="text-xs font-semibold text-gray-600 uppercase">{{ now()->format('l, d M') }}</span>
-                </div>
-            </div>
-
-            <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6 relative">
-                {{-- Timeline vertical line --}}
-                @if(count($todaySchedule) > 0)
-                    <div class="absolute left-[54px] top-8 bottom-8 w-px bg-gray-100"></div>
-                @endif
-
-                <div class="space-y-8 relative z-10">
-                    @forelse($todaySchedule as $index => $cls)
-                    <div class="flex gap-6 group {{ !$cls['active'] ? 'opacity-60' : '' }}">
-                        {{-- Time Box --}}
-                        <div class="w-16 shrink-0 text-right pt-1">
-                            <p class="text-sm font-bold {{ $cls['active'] ? 'text-blue-600' : 'text-gray-500' }}">{{ explode(' - ', $cls['time'])[0] }}</p>
-                            <p class="text-[10px] text-gray-400 font-medium uppercase mt-0.5">{{ explode(' - ', $cls['time'])[1] ?? '' }}</p>
-                        </div>
-                        
-                        {{-- Timeline Dot --}}
-                        <div class="relative shrink-0 mt-2">
-                            <div class="w-3 h-3 rounded-full {{ $cls['active'] ? 'bg-blue-600 ring-4 ring-blue-50' : 'bg-gray-200 border-2 border-white' }} shadow-sm z-10 relative"></div>
-                            @if($cls['active'])
-                                <div class="absolute inset-0 rounded-full bg-blue-600 animate-ping opacity-20"></div>
-                            @endif
-                        </div>
-                        
-                        {{-- Content Card --}}
-                        <div class="flex-1 bg-gray-50 group-hover:bg-blue-50/50 transition-colors border border-gray-100 rounded-xl p-4 -mt-2">
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md {{ $cls['type'] === 'Lecture' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700' }}">
-                                    {{ $cls['type'] }}
-                                </span>
-                                @if($cls['active'])
-                                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded text-red-600 flex items-center gap-1">
-                                        <div class="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></div>
-                                        Happening Now
-                                    </span>
-                                @endif
-                            </div>
-                            <p class="font-bold text-navy text-base">{{ $cls['course'] }}</p>
-                            
-                            <div class="flex flex-wrap items-center gap-4 mt-3 text-xs text-gray-500 font-medium">
-                                <div class="flex items-center gap-1.5">
-                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    {{ $cls['room'] }}
-                                </div>
-                                <div class="flex items-center gap-1.5">
-                                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                    {{ $cls['lecturer'] }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    @empty
-                    <div class="text-center py-12 px-4">
-                        <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <p class="text-gray-500 font-medium">No classes scheduled for today.</p>
-                        <p class="text-sm text-gray-400 mt-1">Enjoy your free time!</p>
-                    </div>
-                    @endforelse
-                </div>
-            </div>
-        </div>
-
-        {{-- Right column --}}
-        <div class="space-y-8">
+        {{-- Bottom Sections --}}
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
 
             {{-- Recent Grades --}}
             <div>

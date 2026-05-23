@@ -66,7 +66,7 @@ class Entry extends Component
         ]);
 
         foreach ($this->scores as $studentId => $data) {
-            $total = $data['ca'] + $data['exam'];
+            $total = (float) ($data['ca'] ?? 0) + (float) ($data['exam'] ?? 0);
             $grade = Assessment::calculateGrade($total);
 
             Assessment::updateOrCreate(

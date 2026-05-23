@@ -52,7 +52,18 @@ class User extends Authenticatable
 
     public function courses()
     {
-        return $this->belongsToMany(Course::class)->withPivot(['role', 'semester', 'academic_year'])->withTimestamps();
+        return $this->belongsToMany(Course::class)
+            ->withPivot(['role', 'semester', 'academic_year', 'enrollment_status', 'notes', 'approved_at', 'approved_by'])
+            ->withTimestamps();
+    }
+
+    public function enrolledCourses()
+    {
+        return $this->belongsToMany(Course::class)
+            ->wherePivot('role', 'student')
+            ->wherePivot('enrollment_status', 'approved')
+            ->withPivot(['role', 'semester', 'academic_year', 'enrollment_status', 'notes', 'approved_at', 'approved_by'])
+            ->withTimestamps();
     }
 
     public function attendances()
@@ -78,5 +89,32 @@ class User extends Authenticatable
     public function isStudent(): bool
     {
         return $this->role && $this->role->name === 'Student';
+    }
+
+    public function getFullNameAttribute(): string
+    {
+        $middle = $this->middle_name ? $this->middle_name . ' ' : '';
+        return "{$this->first_name} {$middle}{$this->last_name}";
+    }
+
+    public function scopeStudents($query)
+    {
+        return $query->whereHas('role', function ($q) {
+            $q->where('name', 'Student');
+        });
+    }
+
+    public function scopeLecturers($query)
+    {
+        return $query->whereHas('role', function ($q) {
+            $q->where('name', 'Lecturer');
+        });
+    }
+
+    public function scopeAdmins($query)
+    {
+        return $query->whereHas('role', function ($q) {
+            $q->where('name', 'Admin');
+        });
     }
 }
