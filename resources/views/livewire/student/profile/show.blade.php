@@ -1,76 +1,97 @@
 <div>
-    <x-slot name="header">
-        My Profile
-    </x-slot>
+    <x-slot name="header">My Profile</x-slot>
+
+    <div class="mb-6">
+        <h2 class="text-2xl font-bold font-heading text-navy tracking-tight">My Profile</h2>
+        <p class="text-gray-500 mt-1 text-sm">View and manage your personal information and security settings.</p>
+    </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-1">
-            <x-card class="text-center">
-                <div class="w-32 h-32 bg-gray-200 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl font-heading text-gray-500">
-                    JS
-                </div>
-                <h2 class="text-xl font-heading font-bold text-navy">Jane Smith</h2>
-                <p class="text-gray-500 mb-2 font-mono">ATC-2023-001</p>
-                <x-badge variant="primary" class="mb-6">BSc Computer Science</x-badge>
-                
-                <div class="border-t border-border pt-6 text-left space-y-4">
-                    <div>
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block mb-1">Email Address</span>
-                        <p class="text-sm font-medium text-navy">jane.smith@student.atc.edu</p>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block mb-1">Phone Number</span>
-                        <p class="text-sm font-medium text-navy">+255 123 456 789</p>
-                    </div>
-                    <div>
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block mb-1">Date of Birth</span>
-                        <p class="text-sm font-medium text-navy">15 May 2003</p>
-                    </div>
+        {{-- Profile Info --}}
+        <div class="lg:col-span-1 space-y-6">
+            <x-card class="overflow-hidden">
+                {{-- Cover Photo --}}
+                <div class="h-32 w-full bg-gradient-to-r from-blue-500 to-indigo-600 relative">
+                    <img src="{{ asset('background.jpg') }}" alt="Cover Image" class="w-full h-full object-cover opacity-40 mix-blend-overlay">
                 </div>
                 
-                <div class="mt-6 pt-6 border-t border-border">
-                    <x-button variant="secondary" class="w-full">Edit Profile</x-button>
+                <div class="flex flex-col items-center text-center px-6 pb-6 -mt-12 relative z-10">
+                    {{-- Avatar Image --}}
+                    <div class="w-24 h-24 bg-white rounded-full p-1 shadow-md mb-4 relative">
+                        <img src="{{ asset('student.jpg') }}" alt="{{ $user->full_name }}" class="w-full h-full rounded-full object-cover">
+                        <div class="absolute bottom-1 right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-navy">{{ $user->full_name }}</h3>
+                    <p class="text-gray-500 text-sm font-mono mt-1">{{ $user->student_id_number }}</p>
+                    <span class="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 border border-green-100 shadow-sm">
+                        {{ ucfirst($user->status ?? 'Active') }}
+                    </span>
+                </div>
+                
+                <div class="mt-6 pt-6 border-t border-border space-y-3">
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Email</p>
+                        <p class="text-sm font-medium text-navy">{{ $user->email }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Program</p>
+                        <p class="text-sm font-medium text-navy">{{ $user->program->name ?? 'N/A' }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Department</p>
+                        <p class="text-sm font-medium text-navy">{{ $user->department->name ?? 'N/A' }}</p>
+                    </div>
                 </div>
             </x-card>
         </div>
 
+        {{-- Update Forms --}}
         <div class="lg:col-span-2 space-y-6">
             <x-card>
                 <x-slot name="header">
-                    <h3 class="text-lg font-heading font-medium text-navy">Academic Progress</h3>
+                    <h3 class="font-medium text-navy">Update Contact Info</h3>
                 </x-slot>
                 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-                    <div class="p-4 bg-gray-50 rounded-lg text-center">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block">Admission Year</span>
-                        <span class="text-lg font-medium text-navy mt-1 block">2023</span>
+                @if(session()->has('profile_message'))
+                    <div class="mb-4 text-sm text-green-600 bg-green-50 p-3 rounded-md">{{ session('profile_message') }}</div>
+                @endif
+                
+                <form wire:submit.prevent="updateProfile" class="space-y-4">
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                        <x-input id="phone" type="text" class="mt-1 block w-full md:w-1/2" wire:model="phone" />
+                        @error('phone') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
-                    <div class="p-4 bg-gray-50 rounded-lg text-center">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block">Current Year</span>
-                        <span class="text-lg font-medium text-navy mt-1 block">Year 2</span>
-                    </div>
-                    <div class="p-4 bg-gray-50 rounded-lg text-center">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block">Semester</span>
-                        <span class="text-lg font-medium text-navy mt-1 block">Sem 1</span>
-                    </div>
-                    <div class="p-4 bg-gray-50 rounded-lg text-center">
-                        <span class="text-xs text-gray-500 uppercase tracking-wider block">Total Credits</span>
-                        <span class="text-lg font-medium text-navy mt-1 block">48</span>
-                    </div>
-                </div>
+                    <x-button type="submit">Save Changes</x-button>
+                </form>
             </x-card>
 
             <x-card>
                 <x-slot name="header">
-                    <h3 class="text-lg font-heading font-medium text-navy">Security Settings</h3>
+                    <h3 class="font-medium text-navy">Change Password</h3>
                 </x-slot>
-                <form class="space-y-4">
-                    <x-input type="password" label="Current Password" />
-                    <x-input type="password" label="New Password" />
-                    <x-input type="password" label="Confirm New Password" />
-                    <div class="flex justify-end pt-2">
-                        <x-button>Update Password</x-button>
+                
+                @if(session()->has('password_message'))
+                    <div class="mb-4 text-sm text-green-600 bg-green-50 p-3 rounded-md">{{ session('password_message') }}</div>
+                @endif
+                
+                <form wire:submit.prevent="updatePassword" class="space-y-4 max-w-md">
+                    <div>
+                        <label for="current_password" class="block text-sm font-medium text-gray-700">Current Password</label>
+                        <x-input id="current_password" type="password" class="mt-1 block w-full" wire:model="current_password" />
+                        @error('current_password') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
                     </div>
+                    <div>
+                        <label for="new_password" class="block text-sm font-medium text-gray-700">New Password</label>
+                        <x-input id="new_password" type="password" class="mt-1 block w-full" wire:model="new_password" />
+                        @error('new_password') <span class="text-sm text-red-600 mt-1 block">{{ $message }}</span> @enderror
+                    </div>
+                    <div>
+                        <label for="new_password_confirmation" class="block text-sm font-medium text-gray-700">Confirm New Password</label>
+                        <x-input id="new_password_confirmation" type="password" class="mt-1 block w-full" wire:model="new_password_confirmation" />
+                    </div>
+                    <x-button type="submit">Update Password</x-button>
                 </form>
             </x-card>
         </div>

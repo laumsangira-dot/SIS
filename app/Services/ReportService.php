@@ -6,7 +6,6 @@ use App\Models\Assessment;
 use App\Models\Attendance;
 use App\Models\Course;
 use App\Models\User;
-use Illuminate\Support\Facades\Storage;
 
 class ReportService
 {
@@ -19,22 +18,22 @@ class ReportService
             ->with('course')
             ->get();
 
-        // Logic to format data for PDF (e.g. using DomPDF or similar)
-        // For now, we'll return the structured data
         return [
             'student' => $student,
             'results' => $assessments->map(function($a) {
+                $grade = $a->grade ?? Assessment::calculateGrade($a->total_score);
                 return [
-                    'code' => $a->course->code,
-                    'name' => $a->course->name,
+                    'code' => $a->course->code ?? 'N/A',
+                    'name' => $a->course->name ?? 'N/A',
+                    'credits' => $a->course->credits ?? 0,
                     'ca' => $a->ca_score,
                     'exam' => $a->exam_score,
                     'total' => $a->total_score,
-                    'grade' => $a->calculateGrade(),
-                    'remark' => $a->getClassification(),
+                    'grade' => $grade,
+                    'remark' => Assessment::getClassification($grade),
                 ];
             }),
-            'gpa' => $this->calculateGPA($assessments)
+            'gpa' => GradeService::calculateGPA($assessments)
         ];
     }
 
@@ -50,32 +49,92 @@ class ReportService
         return [
             'course' => $course,
             'students' => $assessments->map(function($a) {
+                $grade = $a->grade ?? Assessment::calculateGrade($a->total_score);
                 return [
-                    'name' => $a->student->name,
-                    'id' => $a->student->student_id_number,
+                    'name' => $a->student->full_name ?? $a->student->name ?? 'N/A',
+                    'id' => $a->student->student_id_number ?? 'N/A',
+                    'ca' => $a->ca_score,
+                    'exam' => $a->exam_score,
                     'total' => $a->total_score,
-                    'grade' => $a->calculateGrade(),
+                    'grade' => $grade,
+                    'remark' => Assessment::getClassification($grade),
                 ];
             })
         ];
     }
 
     /**
-     * Calculate GPA from assessments.
+     * Generate attendance report for a student.
      */
-    private function calculateGPA($assessments)
+    public function generateAttendanceReport(User $student)
     {
-        if ($assessments->isEmpty()) return 0.0;
+        $attendances = Attendance::where('user_id', $student->id)
+            ->with('course')
+            ->get();
 
-        $totalPoints = 0;
-        foreach ($assessments as $a) {
-            $score = $a->total_score;
-            if ($score >= 75) $totalPoints += 4.0;
-            elseif ($score >= 65) $totalPoints += 3.0;
-            elseif ($score >= 50) $totalPoints += 2.0;
-            elseif ($score >= 40) $totalPoints += 1.0;
+        $byCourse = $attendances->groupBy('course_id');
+        $records = [];
+
+        foreach ($byCourse as $courseId => $recordsForCourse) {
+            $course = $recordsForCourse->first()->course;
+            if (!$course) continue;
+            
+            $total = $recordsForCourse->count();
+            $present = $recordsForCourse->where('status', 'present')->count();
+            $absent = $recordsForCourse->where('status', 'absent')->count();
+            $excused = $recordsForCourse->where('status', 'excused')->count();
+            $late = $recordsForCourse->where('status', 'late')->count();
+
+            $records[] = [
+                'code' => $course->code,
+                'name' => $course->name,
+                'total' => $total,
+                'present' => $present,
+                'absent' => $absent,
+                'excused' => $excused,
+                'late' => $late,
+                'percentage' => $total > 0 ? round((($present + $late) / $total) * 100, 1) : 100.0,
+            ];
         }
 
-        return number_format($totalPoints / $assessments->count(), 2);
+        return [
+            'student' => $student,
+            'records' => $records,
+        ];
+    }
+
+    /**
+     * Generate class attendance report for a course.
+     */
+    public function generateClassAttendanceReport(Course $course)
+    {
+        $students = $course->enrolledStudents;
+        $attendances = Attendance::where('course_id', $course->id)->get();
+
+        $records = [];
+        foreach ($students as $student) {
+            $studentAttendances = $attendances->where('user_id', $student->id);
+            $total = $studentAttendances->count();
+            $present = $studentAttendances->where('status', 'present')->count();
+            $absent = $studentAttendances->where('status', 'absent')->count();
+            $excused = $studentAttendances->where('status', 'excused')->count();
+            $late = $studentAttendances->where('status', 'late')->count();
+
+            $records[] = [
+                'id' => $student->student_id_number,
+                'name' => $student->full_name,
+                'total' => $total,
+                'present' => $present,
+                'absent' => $absent,
+                'excused' => $excused,
+                'late' => $late,
+                'percentage' => $total > 0 ? round((($present + $late) / $total) * 100, 1) : 100.0,
+            ];
+        }
+
+        return [
+            'course' => $course,
+            'records' => $records,
+        ];
     }
 }

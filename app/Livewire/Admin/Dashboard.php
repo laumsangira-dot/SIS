@@ -14,24 +14,23 @@ class Dashboard extends Component
     public $lecturerCount;
     public $departmentCount;
     public $recentStudents;
+    public $pendingEnrollmentCount;
 
     public function mount()
     {
-        $this->studentCount = User::whereHas('role', function($q) {
-            $q->where('name', 'Student');
-        })->count();
+        $this->studentCount = User::students()->count();
 
         $this->courseCount = Course::count();
 
-        $this->lecturerCount = User::whereHas('role', function($q) {
-            $q->where('name', 'Lecturer');
-        })->count();
+        $this->lecturerCount = User::lecturers()->count();
 
         $this->departmentCount = Department::count();
 
-        $this->recentStudents = User::whereHas('role', function($q) {
-            $q->where('name', 'Student');
-        })->latest()->take(5)->get();
+        $this->recentStudents = User::students()->latest()->take(5)->get();
+
+        $this->pendingEnrollmentCount = \Illuminate\Support\Facades\DB::table('course_user')
+            ->where('enrollment_status', 'pending')
+            ->count();
     }
 
     public function render()

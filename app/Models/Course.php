@@ -10,9 +10,19 @@ class Course extends Model
 {
     public function students()
     {
-        return $this->belongsToMany(User::class)->whereHas('role', function($q) {
-            $q->where('name', 'Student');
-        });
+        return $this->belongsToMany(User::class)
+            ->wherePivot('role', 'student')
+            ->withPivot(['role', 'semester', 'academic_year', 'enrollment_status', 'notes', 'approved_at', 'approved_by'])
+            ->withTimestamps();
+    }
+
+    public function enrolledStudents()
+    {
+        return $this->belongsToMany(User::class)
+            ->wherePivot('role', 'student')
+            ->wherePivot('enrollment_status', 'approved')
+            ->withPivot(['role', 'semester', 'academic_year', 'enrollment_status', 'notes', 'approved_at', 'approved_by'])
+            ->withTimestamps();
     }
 
     public function lecturer()
@@ -26,7 +36,7 @@ class Course extends Model
     
     public function users()
     {
-        return $this->belongsToMany(User::class)->withPivot(['role', 'semester', 'academic_year'])->withTimestamps();
+        return $this->belongsToMany(User::class)->withPivot(['role', 'semester', 'academic_year', 'enrollment_status', 'notes', 'approved_at', 'approved_by'])->withTimestamps();
     }
     
     public function attendances()
